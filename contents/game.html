@@ -1,0 +1,350 @@
+<h1 id="floorTitle">2F</h1>
+
+<button id="posterButton" onclick="openPoster()">
+  ポスターを見る
+</button>
+
+<img
+  id="roomImage"
+  src="/media/img/room1.png"
+  alt="部屋"
+  onclick="openPuzzle()"
+>
+
+<img id="insideImage" alt="部屋の内部">
+
+<div class="controls">
+
+  <div class="floor-buttons">
+    <button onclick="changeFloor(2)">2F</button>
+    <button onclick="changeFloor(1)">1F</button>
+  </div>
+
+  <button id="insideButton" onclick="showInside()">
+    中を見る
+  </button>
+
+  <div class="navigation">
+    <button id="leftButton" onclick="changeRoom(-1)">←</button>
+    <button id="rightButton" onclick="changeRoom(1)">→</button>
+  </div>
+
+</div>
+
+<!-- 謎解き画面 -->
+<div class="overlay" id="overlay">
+
+  <img
+    id="puzzleImage"
+    src="/media/img/riddle1.png"
+    alt="謎解き問題"
+  >
+
+  <div class="answer-area">
+
+    <div id="answerControls">
+      <input
+        type="text"
+        id="answerInput"
+        placeholder="答えを入力"
+      >
+
+      <button id="answerButton" onclick="checkAnswer()">
+        回答
+      </button>
+
+      <p id="message"></p>
+    </div>
+
+    <button onclick="closePuzzle()">閉じる</button>
+
+  </div>
+
+</div>
+
+<!-- ポスター画面 -->
+<div class="overlay" id="posterOverlay">
+
+  <img
+    id="posterImage"
+    src="/media/img/poster.jpeg"
+    alt="ポスター"
+  >
+
+  <button onclick="closePoster()">閉じる</button>
+
+</div>
+
+<script>
+
+/* 保存用キー */
+const STORAGE_KEY = "ryokanminamidasshutu_2026";
+
+/* localStorage から読み込み */
+function loadCleared() {
+  try {
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return {};
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : {};
+  } catch (e) {
+    return {};
+  }
+}
+
+/* localStorage へ保存 */
+function saveCleared() {
+  try {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleared));
+  } catch (e) {
+    // 保存できない環境でも進行は妨げない
+  }
+}
+
+/* 部屋の情報 */
+const floors = {
+
+  1: [
+    {
+      image: "/media/img/room5.png",
+      puzzle: "/media/img/riddle5.png",
+      answer: "えんたー"
+    }
+  ],
+
+  2: [
+    {
+      image: "/media/img/room1.png",
+      puzzle: "/media/img/riddle1.png",
+      answer: "いんか",
+      insideImage: "/media/img/room1-2.png"
+    },
+    {
+      image: "/media/img/room2.png",
+      puzzle: "/media/img/riddle2.png",
+      answer: "かきん",
+      insideImage: "/media/img/room2-2.png"
+    },
+    {
+      image: "/media/img/room3.png",
+      puzzle: "/media/img/riddle3.png",
+      answer: "かとき",
+      insideImage: "/media/img/room3-2.png"
+    },
+    {
+      image: "/media/img/room4.png",
+      puzzle: "/media/img/riddle4.png",
+      answer: "かいきん"
+    }
+  ]
+
+};
+
+/* 現在の階と部屋 */
+let currentFloor = 2;
+let currentIndex = 0;
+
+/* 正解済みの部屋（起動時に復元） */
+let cleared = loadCleared();
+
+
+/* 画面更新 */
+function updateScreen() {
+
+  const data = floors[currentFloor][currentIndex];
+
+  document.getElementById("floorTitle").textContent =
+    currentFloor + "F";
+
+  document.getElementById("roomImage").src = data.image;
+
+  document.getElementById("insideImage").style.display = "none";
+  document.getElementById("insideImage").src = "";
+
+  const insideButton = document.getElementById("insideButton");
+
+  insideButton.style.display =
+    data.insideImage && cleared[`${currentFloor}-${currentIndex}`]
+      ? "block"
+      : "none";
+
+  const navigation = document.querySelector(".navigation");
+
+  navigation.style.display =
+    currentFloor === 1 ? "none" : "flex";
+
+  const total = floors[currentFloor].length;
+
+  document.getElementById("leftButton").disabled =
+    currentIndex === 0;
+
+  document.getElementById("rightButton").disabled =
+    currentIndex === total - 1;
+
+}
+
+
+/* 階の変更 */
+function changeFloor(floor) {
+
+  currentFloor = floor;
+  currentIndex = 0;
+
+  closePuzzle();
+
+  updateScreen();
+
+}
+
+
+/* 部屋の変更 */
+function changeRoom(direction) {
+
+  const total = floors[currentFloor].length;
+  const nextIndex = currentIndex + direction;
+
+  if (nextIndex < 0 || nextIndex >= total) {
+    return;
+  }
+
+  currentIndex = nextIndex;
+
+  updateScreen();
+
+}
+
+
+/* 謎解き画面を開く */
+function openPuzzle() {
+
+  const data = floors[currentFloor][currentIndex];
+
+  document.getElementById("puzzleImage").src = data.puzzle;
+
+  const room4Cleared = cleared["2-3"];
+
+  document.getElementById("answerControls").style.display =
+    currentFloor === 1 && currentIndex === 0 && !room4Cleared
+      ? "none"
+      : "block";
+
+  document.getElementById("answerInput").value = "";
+  document.getElementById("message").textContent = "";
+
+  document.getElementById("overlay").style.display = "flex";
+
+}
+
+
+/* 謎解き画面を閉じる */
+function closePuzzle() {
+
+  document.getElementById("overlay").style.display = "none";
+
+}
+
+
+/* 答え合わせ */
+function checkAnswer() {
+
+  const data = floors[currentFloor][currentIndex];
+
+  const answer = document
+    .getElementById("answerInput")
+    .value
+    .trim();
+
+  /* 1Fの特殊な入力 */
+  if (
+    currentFloor === 1 &&
+    currentIndex === 0 &&
+    answer === "あきない"
+  ) {
+    alert("扉が開かない…");
+    return;
+  }
+
+  /* 正解の場合 */
+  if (answer === data.answer) {
+
+    const key = `${currentFloor}-${currentIndex}`;
+    cleared[key] = true;
+    saveCleared();
+
+    /* 1Fの謎を解いた場合 */
+    if (currentFloor === 1 && currentIndex === 0) {
+      window.location.href = "clear.html";
+      return;
+    }
+
+    /* 2Fの4部屋目を解いた場合 */
+    if (currentFloor === 2 && currentIndex === 3) {
+      alert("マスターキーが中に入っていた！");
+    } else {
+      alert("正解！");
+    }
+
+    closePuzzle();
+
+    updateScreen();
+
+  } else {
+
+    document.getElementById("message").textContent =
+      "不正解です。もう一度考えてみましょう。";
+
+  }
+
+}
+
+
+/* 部屋の内部を見る */
+function showInside() {
+
+  const data = floors[currentFloor][currentIndex];
+
+  if (!data.insideImage) {
+    return;
+  }
+
+  const insideImage = document.getElementById("insideImage");
+
+  insideImage.src = data.insideImage;
+  insideImage.style.display = "block";
+
+}
+
+
+/* ポスターを開く */
+function openPoster() {
+
+  document.getElementById("posterOverlay").style.display = "flex";
+
+}
+
+
+/* ポスターを閉じる */
+function closePoster() {
+
+  document.getElementById("posterOverlay").style.display = "none";
+
+}
+
+
+/* 進行状況リセット（デバッグ・再プレイ用） */
+function resetProgress() {
+  cleared = {};
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch (e) {}
+  currentFloor = 2;
+  currentIndex = 0;
+  closePuzzle();
+  updateScreen();
+}
+
+
+/* 初期画面 */
+updateScreen();
+
+</script>

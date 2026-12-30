@@ -2,7 +2,7 @@
   "pages": [
     {
       "id": "node-index",
-      "title": "トップページ（仮）",
+      "title": "TOP",
       "slug": "index",
       "path": "/index.html",
       "kind": "trailhead",
@@ -19,7 +19,7 @@
     {
       "id": "node-2",
       "title": "STORY",
-      "slug": "",
+      "slug": "story",
       "path": "story.html",
       "kind": "page",
       "status": "draft",
@@ -35,7 +35,7 @@
     {
       "id": "node-3",
       "title": "game",
-      "slug": "",
+      "slug": "game",
       "path": "game.html",
       "kind": "page",
       "status": "draft",
@@ -51,8 +51,8 @@
     {
       "id": "node-4",
       "title": "clear",
-      "slug": "",
-      "path": "clear.thml",
+      "slug": "clear",
+      "path": "clear.html",
       "kind": "page",
       "status": "draft",
       "page_no": 4,
