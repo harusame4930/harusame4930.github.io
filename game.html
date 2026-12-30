@@ -592,7 +592,7 @@ function checkAnswer() {
     currentIndex === 0 &&
     answer === "あきない"
   ) {
-    alert("扉が開かない…");
+    alert("扉は開かない…　謎の答えは合ってるとおもうんだけどなぁ…");
     return;
   }
 
@@ -608,7 +608,7 @@ function checkAnswer() {
     }
 
     if (currentFloor === 2 && currentIndex === 3) {
-      alert("マスターキーが中に入っていた！");
+      alert("リモコンが中に入っていた！これで1Fの玄関に答えを入力できる！");
     } else {
       alert("正解！");
     }
@@ -618,7 +618,7 @@ function checkAnswer() {
 
   } else {
     document.getElementById("message").textContent =
-      "不正解です。もう一度考えてみましょう。";
+      "もう一度考えてみましょう。";
   }
 }
 
