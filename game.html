@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="ja">
 <head>
@@ -24,11 +25,29 @@ body {
   z-index: 100;
 }
 
+/* プロローグを見るボタン */
+#storyButton {
+  position: fixed;
+  top: 14px;
+  left: 96px;
+  margin: 0;
+  padding: 8px 16px;
+  font-size: 14px;
+  background: linear-gradient(to bottom, #5875b5, #304b83);
+  color: white;
+  border: 2px solid #20365f;
+  border-radius: 25px;
+  box-shadow:
+    0 5px 0 #20365f,
+    0 7px 8px rgba(0, 0, 0, 0.3);
+  z-index: 100;
+}
+
 /* ポスターを見るボタン */
 #posterButton {
   position: fixed;
   top: 14px;
-  left: 96px;
+  left: 260px;
   right: auto;
   margin: 0;
   padding: 8px 16px;
@@ -37,6 +56,9 @@ body {
   color: white;
   border: 2px solid #b85a0b;
   border-radius: 25px;
+  box-shadow:
+    0 5px 0 #b85a0b,
+    0 7px 8px rgba(232, 117, 22, 0.4);
   z-index: 100;
 }
 
@@ -55,7 +77,6 @@ button {
   transition: all 0.1s;
 }
 
-/* 押したとき */
 button:active {
   transform: translateY(4px);
   box-shadow:
@@ -80,6 +101,13 @@ button:active {
   max-width: 90%;
   max-height: 65vh;
   margin: 20px auto;
+  object-fit: contain;
+}
+
+/* 押下中の画像背景 */
+#roomImage.image-press-bg,
+#insideImage.image-press-bg {
+  background-color: rgba(255, 255, 255, 0.85);
 }
 
 /* 操作ボタン */
@@ -106,6 +134,10 @@ button:active {
   box-shadow:
     0 5px 0 #999,
     0 7px 8px rgba(0, 0, 0, 0.2);
+}
+
+.floor-buttons button.is-active {
+  outline: 3px solid #304b83;
 }
 
 #insideButton {
@@ -194,13 +226,24 @@ button:active {
 #answerButton {
   background: linear-gradient(to bottom, #555, #111);
   color: white;
+  border: 2px solid #000;
+  box-shadow:
+    0 5px 0 #000,
+    0 7px 8px rgba(0, 0, 0, 0.4);
+}
+
+#answerButton:active {
+  transform: translateY(4px);
+  box-shadow:
+    0 1px 0 #000,
+    0 2px 4px rgba(0, 0, 0, 0.4);
 }
 
 #message {
   color: white;
+  margin: 6px 0 0;
 }
 
-/* 回答欄周辺 */
 #answerControls button,
 .answer-area > button {
   margin: 5px;
@@ -211,6 +254,15 @@ button:active {
   max-width: 90%;
   max-height: 80vh;
   object-fit: contain;
+}
+
+/* プロローグの表示領域 */
+#storyFrame {
+  width: 90%;
+  height: 85vh;
+  background: white;
+  border: none;
+  border-radius: 10px;
 }
 
 /* スマートフォン向け */
@@ -225,11 +277,17 @@ button:active {
     font-size: 22px;
   }
 
-  #posterButton {
+  #storyButton {
     top: 12px;
     left: 72px;
+    padding: 7px 12px;
+    font-size: 12px;
+  }
+
+  #posterButton {
+    top: 12px;
+    left: 190px;
     right: auto;
-    margin: 0;
     padding: 7px 12px;
     font-size: 12px;
   }
@@ -264,6 +322,11 @@ button:active {
     width: 75%;
     box-sizing: border-box;
   }
+
+  #storyFrame {
+    width: 95%;
+    height: 85vh;
+  }
 }
 </style>
 <link rel="stylesheet" href="assets/css/default.css">
@@ -274,7 +337,11 @@ button:active {
 
 <h1 id="floorTitle">2F</h1>
 
-<button id="posterButton" onclick="openPoster()">
+<button id="storyButton" type="button" onclick="openStory()">
+  プロローグを見る
+</button>
+
+<button id="posterButton" type="button" onclick="openPoster()">
   ポスターを見る
 </button>
 
@@ -288,26 +355,23 @@ button:active {
 <img id="insideImage" alt="部屋の内部">
 
 <div class="controls">
-
   <div class="floor-buttons">
-    <button onclick="changeFloor(2)">2F</button>
-    <button onclick="changeFloor(1)">1F</button>
+    <button id="floorBtn2" type="button" onclick="changeFloor(2)">2F</button>
+    <button id="floorBtn1" type="button" onclick="changeFloor(1)">1F</button>
   </div>
 
-  <button id="insideButton" onclick="showInside()">
+  <button id="insideButton" type="button" onclick="showInside()">
     中を見る
   </button>
 
   <div class="navigation">
-    <button id="leftButton" onclick="changeRoom(-1)">←</button>
-    <button id="rightButton" onclick="changeRoom(1)">→</button>
+    <button id="leftButton" type="button" onclick="changeRoom(-1)">←</button>
+    <button id="rightButton" type="button" onclick="changeRoom(1)">→</button>
   </div>
-
 </div>
 
 <!-- 謎解き画面 -->
-<div class="overlay" id="overlay">
-
+<div class="overlay" id="overlay" role="dialog" aria-modal="true">
   <img
     id="puzzleImage"
     src="/media/img/riddle1.png"
@@ -315,69 +379,80 @@ button:active {
   >
 
   <div class="answer-area">
-
     <div id="answerControls">
       <input
         type="text"
         id="answerInput"
         placeholder="答えを入力"
+        autocomplete="off"
       >
-
-      <button id="answerButton" onclick="checkAnswer()">
+      <button id="answerButton" type="button" onclick="checkAnswer()">
         回答
       </button>
-
       <p id="message"></p>
     </div>
 
-    <button onclick="closePuzzle()">閉じる</button>
-
+    <button type="button" onclick="closePuzzle()">閉じる</button>
   </div>
-
 </div>
 
 <!-- ポスター画面 -->
-<div class="overlay" id="posterOverlay">
-
+<div class="overlay" id="posterOverlay" role="dialog" aria-modal="true">
   <img
     id="posterImage"
     src="/media/img/poster.jpeg"
     alt="ポスター"
   >
+  <button type="button" onclick="closePoster()">閉じる</button>
+</div>
 
-  <button onclick="closePoster()">閉じる</button>
-
+<!-- プロローグ画面 -->
+<div class="overlay" id="storyOverlay" role="dialog" aria-modal="true">
+<iframe
+  id="storyFrame"
+  src="story.html?popup=1"
+  title="プロローグ"
+></iframe>
+  <button type="button" onclick="closeStory()">閉じる</button>
 </div>
 
 <script>
-
-/* 保存用キー */
 const STORAGE_KEY = "ryokanminamidasshutu_2026";
 
-/* localStorage から読み込み */
-function loadCleared() {
+function loadState() {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
-    if (!raw) return {};
+    if (!raw) return { cleared: {}, insideShown: {} };
+
     const parsed = JSON.parse(raw);
-    return parsed && typeof parsed === "object" ? parsed : {};
-  } catch (e) {
-    return {};
-  }
+
+    if (parsed && typeof parsed === "object") {
+      if (parsed.cleared || parsed.insideShown) {
+        return {
+          cleared: parsed.cleared && typeof parsed.cleared === "object"
+            ? parsed.cleared : {},
+          insideShown: parsed.insideShown && typeof parsed.insideShown === "object"
+            ? parsed.insideShown : {}
+        };
+      }
+
+      return { cleared: parsed, insideShown: {} };
+    }
+  } catch (e) {}
+
+  return { cleared: {}, insideShown: {} };
 }
 
-/* localStorage へ保存 */
-function saveCleared() {
+function saveState() {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(cleared));
-  } catch (e) {
-    // 保存できない環境でも進行は妨げない
-  }
+    localStorage.setItem(
+      STORAGE_KEY,
+      JSON.stringify({ cleared, insideShown })
+    );
+  } catch (e) {}
 }
 
-/* 部屋の情報 */
 const floors = {
-
   1: [
     {
       image: "/media/img/room5.png",
@@ -385,7 +460,6 @@ const floors = {
       answer: "えんたー"
     }
   ],
-
   2: [
     {
       image: "/media/img/room1.png",
@@ -411,124 +485,112 @@ const floors = {
       answer: "かいきん"
     }
   ]
-
 };
 
-/* 現在の階と部屋 */
 let currentFloor = 2;
 let currentIndex = 0;
 
-/* 正解済みの部屋（起動時に復元） */
-let cleared = loadCleared();
+const initialState = loadState();
+let cleared = initialState.cleared;
+let insideShown = initialState.insideShown;
 
+const roomImageEl = document.getElementById("roomImage");
+const insideImageEl = document.getElementById("insideImage");
 
-/* 画面更新 */
+function clearImagePressBg() {
+  roomImageEl.classList.remove("image-press-bg");
+  insideImageEl.classList.remove("image-press-bg");
+}
+
 function updateScreen() {
+  clearImagePressBg();
 
   const data = floors[currentFloor][currentIndex];
+  const key = `${currentFloor}-${currentIndex}`;
 
-  document.getElementById("floorTitle").textContent =
-    currentFloor + "F";
+  document.getElementById("floorTitle").textContent = currentFloor + "F";
 
-  document.getElementById("roomImage").src = data.image;
+  document.getElementById("floorBtn2").classList.toggle(
+    "is-active", currentFloor === 2
+  );
+  document.getElementById("floorBtn1").classList.toggle(
+    "is-active", currentFloor === 1
+  );
 
-  document.getElementById("insideImage").style.display = "none";
-  document.getElementById("insideImage").src = "";
+  roomImageEl.src = data.image;
 
-  const insideButton = document.getElementById("insideButton");
+  if (data.insideImage && insideShown[key]) {
+    insideImageEl.src = data.insideImage;
+    insideImageEl.style.display = "block";
+  } else {
+    insideImageEl.style.display = "none";
+    insideImageEl.removeAttribute("src");
+  }
 
-  insideButton.style.display =
-    data.insideImage && cleared[`${currentFloor}-${currentIndex}`]
-      ? "block"
-      : "none";
+  document.getElementById("insideButton").style.display =
+    data.insideImage && cleared[key] ? "block" : "none";
 
   const navigation = document.querySelector(".navigation");
-
-  navigation.style.display =
-    currentFloor === 1 ? "none" : "flex";
+  navigation.style.display = currentFloor === 1 ? "none" : "flex";
 
   const total = floors[currentFloor].length;
 
-  document.getElementById("leftButton").disabled =
-    currentIndex === 0;
-
-  document.getElementById("rightButton").disabled =
-    currentIndex === total - 1;
-
+  document.getElementById("leftButton").disabled = currentIndex === 0;
+  document.getElementById("rightButton").disabled = currentIndex === total - 1;
 }
 
-
-/* 階の変更 */
 function changeFloor(floor) {
-
   currentFloor = floor;
   currentIndex = 0;
-
   closePuzzle();
-
   updateScreen();
-
 }
 
-
-/* 部屋の変更 */
 function changeRoom(direction) {
-
   const total = floors[currentFloor].length;
   const nextIndex = currentIndex + direction;
 
-  if (nextIndex < 0 || nextIndex >= total) {
-    return;
-  }
+  if (nextIndex < 0 || nextIndex >= total) return;
 
   currentIndex = nextIndex;
-
   updateScreen();
-
 }
 
-
-/* 謎解き画面を開く */
 function openPuzzle() {
-
   const data = floors[currentFloor][currentIndex];
 
   document.getElementById("puzzleImage").src = data.puzzle;
 
-  const room4Cleared = cleared["2-3"];
+  const room4Cleared = Boolean(cleared["2-3"]);
+  const isLockedFloor1 =
+    currentFloor === 1 && currentIndex === 0 && !room4Cleared;
 
   document.getElementById("answerControls").style.display =
-    currentFloor === 1 && currentIndex === 0 && !room4Cleared
-      ? "none"
-      : "block";
+    isLockedFloor1 ? "none" : "block";
 
-  document.getElementById("answerInput").value = "";
+  const input = document.getElementById("answerInput");
+
+  input.value = "";
   document.getElementById("message").textContent = "";
-
   document.getElementById("overlay").style.display = "flex";
 
+  if (!isLockedFloor1) {
+    setTimeout(() => input.focus(), 0);
+  }
 }
 
-
-/* 謎解き画面を閉じる */
 function closePuzzle() {
-
   document.getElementById("overlay").style.display = "none";
-
 }
 
-
-/* 答え合わせ */
 function checkAnswer() {
-
   const data = floors[currentFloor][currentIndex];
 
   const answer = document
     .getElementById("answerInput")
-    .value
-    .trim();
+    .value.trim()
+    .toLowerCase();
 
-  /* 1Fの特殊な入力 */
   if (
     currentFloor === 1 &&
     currentIndex === 0 &&
@@ -538,20 +600,17 @@ function checkAnswer() {
     return;
   }
 
-  /* 正解の場合 */
   if (answer === data.answer) {
-
     const key = `${currentFloor}-${currentIndex}`;
-    cleared[key] = true;
-    saveCleared();
 
-    /* 1Fの謎を解いた場合 */
+    cleared[key] = true;
+    saveState();
+
     if (currentFloor === 1 && currentIndex === 0) {
       window.location.href = "clear.html";
       return;
     }
 
-    /* 2Fの4部屋目を解いた場合 */
     if (currentFloor === 2 && currentIndex === 3) {
       alert("マスターキーが中に入っていた！");
     } else {
@@ -559,69 +618,109 @@ function checkAnswer() {
     }
 
     closePuzzle();
-
     updateScreen();
 
   } else {
-
     document.getElementById("message").textContent =
       "不正解です。もう一度考えてみましょう。";
-
   }
-
 }
 
-
-/* 部屋の内部を見る */
 function showInside() {
-
   const data = floors[currentFloor][currentIndex];
 
-  if (!data.insideImage) {
-    return;
-  }
+  if (!data.insideImage) return;
 
-  const insideImage = document.getElementById("insideImage");
+  const key = `${currentFloor}-${currentIndex}`;
 
-  insideImage.src = data.insideImage;
-  insideImage.style.display = "block";
+  insideShown[key] = true;
+  saveState();
 
+  insideImageEl.src = data.insideImage;
+  insideImageEl.style.display = "block";
 }
 
-
-/* ポスターを開く */
+/* ポスター */
 function openPoster() {
-
   document.getElementById("posterOverlay").style.display = "flex";
-
 }
 
-
-/* ポスターを閉じる */
 function closePoster() {
-
   document.getElementById("posterOverlay").style.display = "none";
-
 }
 
+/* プロローグ */
+function openStory() {
+  document.getElementById("storyOverlay").style.display = "flex";
+}
 
-/* 進行状況リセット（デバッグ・再プレイ用） */
+function closeStory() {
+  document.getElementById("storyOverlay").style.display = "none";
+}
+
+/* 進行状況のリセット */
 function resetProgress() {
   cleared = {};
+  insideShown = {};
+
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch (e) {}
+
   currentFloor = 2;
   currentIndex = 0;
+
   closePuzzle();
+  closePoster();
+  closeStory();
   updateScreen();
 }
 
+/* ボタン押下中の画像背景ハイライト */
+document.querySelectorAll("button").forEach((btn) => {
+  btn.addEventListener("pointerdown", () => {
+    roomImageEl.classList.add("image-press-bg");
 
-/* 初期画面 */
+    if (insideImageEl.style.display !== "none") {
+      insideImageEl.classList.add("image-press-bg");
+    }
+  });
+});
+
+window.addEventListener("pointerup", clearImagePressBg);
+window.addEventListener("pointercancel", clearImagePressBg);
+window.addEventListener("blur", clearImagePressBg);
+
+/* Enterで回答 */
+document.getElementById("answerInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") checkAnswer();
+});
+
+/* 背景クリックで閉じる */
+document.getElementById("overlay").addEventListener("click", (e) => {
+  if (e.target.id === "overlay") closePuzzle();
+});
+
+document.getElementById("posterOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "posterOverlay") closePoster();
+});
+
+document.getElementById("storyOverlay").addEventListener("click", (e) => {
+  if (e.target.id === "storyOverlay") closeStory();
+});
+
+/* Escキーで閉じる */
+window.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    closePuzzle();
+    closePoster();
+    closeStory();
+  }
+});
+
 updateScreen();
-
 </script>
+
 
 <footer style="text-align:center;padding:12px 0 8px;"><p class="yacho-powered-by" style="margin-top:8px;font-size:11px;opacity:.55;">Powered by <a href="https://sim3.net/yacho/" target="_blank" rel="noopener">YACHO(SIM3)</a></p></footer>
 </body>

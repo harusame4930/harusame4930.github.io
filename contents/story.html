@@ -1,12 +1,33 @@
 <h1>PROLOGUE</h1>
 
   <div class="story">
-    <p>ここにプロローグの文章を入力してください。</p>
-    <p>物語の始まりです。</p>
-    <p>あなたは、これから不思議な謎に</p>
-    <p>巻き込まれることになります。</p>
+<p>今日は茨桐会合宿の初日。<br>
+会場は去年と同じ「旅館美波」だ。<br>
+「ええと、どんな感じの宿だったっけ…」<br>
+念のため、ホームページを見ておく。</p>
+<img src="/media/img/hotel.png" alt="hotel.png">
+<p>そうだった。こんな外観だったな…。<br>
+そんなことを考えながら荷物の準備をしていると、<br>
+「あれ、急に眠気が…」</p>
+--------------------
+<p>次に目を覚ますと、あなたは見知らぬ廊下に立っていた。<br>
+…いや、この景色。見覚えがある。もしかして「旅館美波」では？<br>
+とりあえず外に出ようと玄関のドアを開けようとするが、びくともしない…。<br>
+ふと、そのとき壁に貼られているポスターに気が付いた。</p>
+<img src="/media/img/poster.jpeg" alt="poster.jpeg" style="width: 70%;">
+<p>「つまりは、謎を解かないと出られないってことか…」<br>
+こうしてあなたは、建物の探索を始めるのであった…。</p>
+  
   </div>
 
-  <button onclick="location.href='game.html'">
-    次へ
-  </button>
+<button id="nextButton" onclick="location.href='game.html'">
+  START
+</button>
+
+<script>
+  const params = new URLSearchParams(location.search);
+
+  if (params.get("popup") === "1") {
+    document.getElementById("nextButton").style.display = "none";
+  }
+</script>
